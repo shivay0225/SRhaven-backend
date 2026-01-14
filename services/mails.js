@@ -8,7 +8,7 @@ const transporter = nodemailer.createTransport({
 
   auth : {
    user : "9c7578001@smtp-brevo.com",
-   pass : ""
+   pass : process.env.SendMailAPIkEY
 
   }
 
@@ -28,7 +28,6 @@ const info = await transporter.sendMail({
 })
 
 console.log("message sent:" ,info.messageId)
-
 
 
 } catch (error) {

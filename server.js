@@ -9,6 +9,9 @@ app.use(express.json());
 app.use(bodyParser.urlencoded({extended:true}));
 app.use(cors());
 
+const Authroutes = require("./routes/Authroutes")
+app.use("/auth" , Authroutes);
+
 app.get("/" , (req,res) => {
  
  return res.send("api is working");
@@ -22,6 +25,4 @@ app.listen(PORT, HOST, () => {
   console.log(`api is working on http://${HOST}:${PORT}`);
 });
 
-const Authroutes = require("./routes/Authroutes")
-app.use("/auth" , Authroutes);
 
