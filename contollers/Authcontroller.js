@@ -3,7 +3,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { generateotp, verifyOtp } = require("../utils/otphandler");
 const { Sendmail } = require("../services/mails");
-const registerTokenModel = require("../models/registertoken");
+const registerTokenModel = require("../models/registerToken");
 
 
 
