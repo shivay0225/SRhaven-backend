@@ -31,12 +31,12 @@ const login = async (req, res) => {
 
 
 
-    return res.json({ status: true, message: "login succsess", data: otp.data });
+    return res.status(200).json({ status: true, message: "login succsess", data: otp.data });
 
 
 
   } catch (error) {
-    return res.json({ status: false, message: error.message });
+    return res.status(500).json({ status: false, message: error.message });
   };
 }
 
