@@ -8,26 +8,24 @@ const otpSchema = mongoose.Schema({
     required: true 
    },
    
-   user_id:{
-
+   email:{
     type: String,
-    ref : "user"
    },
    
    otp:{
-
     type: String,
     required: true 
    },
 
    expired_at: {
-      type: Date
+      type: Date,
+      index : {expires : 0}
    }
    
  },  { timestamps : true 
 
 });
 
-const otpModel = mongoose.model("otp", otpSchema);
+const otpModel = mongoose.model("Otp", otpSchema);
 
 module.exports = otpModel

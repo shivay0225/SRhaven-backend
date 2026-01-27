@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { generateotp, verifyOtp } = require("../utils/otphandler");
 const { Sendmail } = require("../services/mails");
+const registerTokenModel = require("../models/registertoken");
 
 
 
@@ -21,14 +22,17 @@ const login = async (req, res) => {
 
       throw new Error("user not found")
     }
-    const otp = await generateotp("login", Exist._id)
-    console.log("otp", otp)
+    const otp = await generateotp("login", email)
 
-    const message = `your 6 digit otp is here :${otp.otp}`
+
+    const message = `your 6 digit otp is here :${otp.otp.otp}`
+
     await Sendmail(email, "login otp", message)
 
 
+
     return res.json({ status: true, message: "login succsess", data: otp.data });
+
 
 
   } catch (error) {
@@ -36,58 +40,60 @@ const login = async (req, res) => {
   };
 }
 
+
 const register = async (req, res) => {
-
-
 
   try {
 
     const { firstname, lastname, email, password } = req.body;
 
-
     const Exist = await userModel.findOne({ email });
 
-    if (Exist) {
-
-      throw new Error("user already exist")
-
+    if (firstname == "" && lastname == "" && email == "" && password == "") {
+      throw new Error("Required filled empty!")
     }
+
+    if (Exist) {
+      throw new Error("user already exist")
+    }
+
+
+
     const hashpassword = await bcrypt.hash(password, 16);
-    const user = new userModel({
+    const userdata = {
       firstname,
       lastname,
       email,
       password: hashpassword
+    }
 
-    });
+    var existRecord = await registerTokenModel.findOne({ email })
+    if (existRecord) {
+      existRecord.data = userdata;
+
+    } else {
+      existRecord = new registerTokenModel({
+        email,
+        data: userdata
+      })
+    }
+
+    existRecord.save();
 
 
-    user.save();
-    console.log("User saved");
+    const otp = await generateotp("register", email);
+    //  console.log("OTP full object:", otp);
 
-
-
-
-    const otp = await generateotp("register", user._id);
-    console.log("Dummy OTP:", otp);
-
-    const message = `your 6 digit otp is here :${otp.otp}`
-
+    const message = `your 6 digit otp is here :${otp.otp.otp}`
     await Sendmail(email, "register otp", message)
-
-
-
-
-    return res.json({ status: true, message: "register succsess", data: otp.data });
-
+    return res.status(200).json({ status: true, message: "Register otp sent on you email", data: otp.data });
   }
-  catch (error) {
 
-    return res.json({ status: false, message: error.message });
+  catch (error) {
+    return res.status(500).json({ status: false, message: error.message });
   }
 
 }
-
 
 
 
@@ -96,26 +102,40 @@ const verifyotp = async (req, res) => {
   try {
     const { type, email, otp } = req.body;
 
-    const Exist = await userModel.findOne({ email });
-
-    if (!Exist) {
-      throw new Error("user not found");
+    if (type == "" && otp == "") {
+      throw new Error("Required filled empty!")
     }
 
-    const Existotp = await verifyOtp(type, Exist._id, otp);
+    const Existotp = await verifyOtp(type, email, otp);
 
     if (Existotp.status == false) {
 
       throw new Error(Existotp.message)
 
     }
+
+    if (type == "register") {
+
+      const Exist = await registerTokenModel.findOne({ email });
+
+      const user = new userModel(Exist.data);
+      user.save();
+      await registerTokenModel.findOneAndDelete({_id : Exist._id});
+
+    }
+
     return res.status(200).json({ status: true, message: Existotp.message })
 
+
   } catch (error) {
+
     return res.status(500).json({ status: false, message: error.message })
+
   }
 
+
 }
+
 
 
 const forgotPassword = async (req, res) => {
@@ -139,6 +159,7 @@ const forgotPassword = async (req, res) => {
 
   }
 }
+
 const resetPassword = async (req, res) => {
   const { token, password } = req.body;
 

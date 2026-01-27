@@ -2,46 +2,69 @@ const otpModel = require("../models/otpModel");
 const userModel = require("../models/userModel");
 
 
-const generateotp = async(type, user_id) => {
+
+const generateotp = async(type, email ) => {
 
     const inputopt = Math.floor(Math.random()* 90000)
     const date = new Date() ;
-    const user = await userModel.findById(user_id)
+   
     const otp = new otpModel({
      type, 
-     user_id,
+     email,
      otp : inputopt,
-     expired_at: date.setMinutes(date.getMinutes() +2 )
+     expired_at: date.setMinutes(date.getMinutes() +2)
     });
-    
-    const data = {
-      email: user.email,
-      expired_at: otp.expired_at,
-      type: otp.type
-    }
-  
-     return ({status : true , message: "succsess" , data, otp });
 
+    otp.save();
+   // console.log("message: ", otp )
+
+    const data = {  
+      expired_at: otp.expired_at,
+      email,
+      type: otp.type 
+    }   
+    
+   
+    console.log("data:", data );
+       
+     return ({status : true , message: "succsess" , data, otp });
+     
 } 
 
 
-const verifyOtp = async (type,user_id,otp) => {
+const verifyOtp = async (type, email, otp) => {
+  try {
 
-const Exist = await  otpModel.findOne({type,user_id,otp});
+    const exist = await otpModel
+      .findOne({ type, email })
+      .sort({ createdAt: -1 }); 
+      
+      console.log(exist);
 
-if(!Exist){
-  return {status: false , message:"Invalid otp"}
-}
-
- const date = new Date();
-
-    if(Exist && Exist?.expired_at < date){
-        return {status : false , message:"otp expired"}
+    if (!exist) {
+      return { status: false, message: "OTP not found" };
     }
-             
-     return {status: true , message : "otp verified"}
 
-}  
+    if (String(exist.otp).trim() !== otp) { 
+      return { status: false, message: "Invalid otp" };
+    }
+
+    const now = new Date();
+
+    if (exist.expired_at && exist.expired_at < now) {
+      return { status: false, message: "otp expired" };
+    }
+    
+    return { status: true, message: "otp verified" };
+  } catch (error) {
+    console.log("verifyOtp error:", error);
+    return { status: false, message: "Something went wrong" };
+  }
+
+};
+
+
+
 
 
 module.exports =  {
