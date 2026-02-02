@@ -1,36 +1,72 @@
 const otpModel = require("../models/otpModel");
-const userModel = require("../models/userModel");
 
 
+// const generateotp = async(type, email ) => {
 
-const generateotp = async(type, email ) => {
-
-    const inputopt = Math.floor(Math.random()* 90000)
-    const date = new Date() ;
+//     const inputopt = Math.floor(100000 + Math.random() * 900000)
    
-    const otp = new otpModel({
-     type, 
-     email,
-     otp : inputopt,
-     expired_at: date.setMinutes(date.getMinutes() +2)
-    });
+   
+//     const otp = new otpModel({
+//      type, 
+//      email,
+//      otp : inputopt,
+//      expired_at: new Date(Date.now() + 2 * 60 * 1000)
+//     });
 
-    otp.save();
-   // console.log("message: ", otp )
+//     otp.save();
+//    // console.log("message: ", otp )
 
-    const data = {  
-      expired_at: otp.expired_at,
-      email,
-      type: otp.type 
-    }   
+//     const data = {  
+//       expired_at: otp.expired_at,
+//       email,
+//       type: otp.type 
+//     }   
     
    
-    console.log("data:", data );
+//     console.log("data:", data );
        
-     return ({status : true , message: "succsess" , data, otp });
+//      return ({status : true , message: "succsess" , data, otp });
      
-} 
+// } 
 
+const generateotp = async (type, email) => {
+  try {
+    // ✅ Delete old OTPs (important for resend)
+    await otpModel.deleteMany({ email, type });
+
+    // ✅ Generate 6-digit OTP
+    const inputotp = Math.floor(100000 + Math.random() * 900000);
+
+    // ✅ Save OTP
+    const otpDoc = await otpModel.create({
+      type,
+      email,
+      otp: inputotp,
+      expired_at: new Date(Date.now() + 2 * 60 * 1000) // 2 minutes
+    });
+
+    // ✅ Send only safe data to frontend
+    const data = {
+      email,
+      type,
+      expired_at: otpDoc.expired_at
+    };
+
+    return {
+      status: true,
+      message: "OTP generated successfully",
+      data,
+      otp: inputotp   // ⚠ only for email sending (not frontend)
+    };
+
+  } catch (error) {
+    console.log("generate otp error:", error);
+    return {
+      status: false,
+      message: error.message
+    };
+  }
+};
 
 const verifyOtp = async (type, email, otp) => {
   try {

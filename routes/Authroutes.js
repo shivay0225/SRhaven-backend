@@ -8,6 +8,7 @@ Router.post("/register", Authcontroller.register);
 Router.post("/verifyotp", Authcontroller.verifyotp);
 Router.post("/forgot-password", Authcontroller.forgotPassword);
 Router.post("/reset-password", Authcontroller.resetPassword);
+Router.post("/resendOtp", Authcontroller.resendOtp);
 
 
 module.exports = Authroutes = Router ;

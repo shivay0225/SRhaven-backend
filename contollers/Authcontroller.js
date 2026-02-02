@@ -77,6 +77,7 @@ const register = async (req, res) => {
         data: userdata
       })
     }
+  
 
     existRecord.save();
 
@@ -116,7 +117,7 @@ const verifyotp = async (req, res) => {
 
     if (type == "register") {
 
-      const Exist = await registerTokenModel.findOne({ email });
+      const Exist = await registerTokenModel.findOne({email});
 
       const user = new userModel(Exist.data);
       user.save();
@@ -124,7 +125,7 @@ const verifyotp = async (req, res) => {
 
     }
 
-    return res.status(200).json({ status: true, message: Existotp.message })
+    return res.status(200).json({ status: true, message: Existotp.message})
 
 
   } catch (error) {
@@ -135,6 +136,40 @@ const verifyotp = async (req, res) => {
 
 
 }
+
+  const resendOtp = async (req,res) =>{
+
+    const {email,type} = req.body;
+    if(!email || !type){
+    
+      return res.status(200).json({  message: "All fields are required"})
+    }
+  try {
+        
+        const result = await generateotp(type,email);
+        
+
+    if (!result?.otp) {
+      console.log("reuslt:", result)
+      return res.status(500).json({
+        status: false,
+        message: "OTP generation failed"
+      });
+    }
+
+    console.log("mess:", result)
+    // ✅ SEND EMAIL (IMPORTANT)
+    await Sendmail(email, result.otp);
+        
+      return res.status(200).json({ status: true, message:"OTP Sent Successfully" , data: result})
+        
+      } catch (error) {
+        
+        console.log('resend opt error:', error)
+      return res.status(500).json({ status: false, message:error.message})
+      }
+
+  }
 
 
 
@@ -195,5 +230,6 @@ module.exports = {
   register,
   verifyotp,
   forgotPassword,
-  resetPassword
+  resetPassword,
+  resendOtp
 }

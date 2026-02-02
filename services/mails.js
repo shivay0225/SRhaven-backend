@@ -9,7 +9,7 @@ const transporter = nodemailer.createTransport({
 
   auth : {
    user : "9c7578001@smtp-brevo.com",
-   pass : "xsmtpsib-619bf92e6aba532575ea2c9434a474f0b519839c1b78c7496626d644559a1e5f-MhuT1opF9M4YEmIv"
+   pass : "xsmtpsib-619bf92e6aba532575ea2c9434a474f0b519839c1b78c7496626d644559a1e5f-KhEKPWFT3oCFm3s2"
 
   }
 })
